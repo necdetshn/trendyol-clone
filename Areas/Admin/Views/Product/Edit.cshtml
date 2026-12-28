@@ -1,0 +1,154 @@
+@model ProductEditModel
+
+<form asp-area="Admin" asp-controller="Product" asp-action="Edit" method="post" enctype="multipart/form-data">
+    <input type="hidden" asp-for="Id" />
+    @* <input type="hidden" asp-for="Image" /> *@
+
+    <div class="row">
+        
+        <!-- Sol Alan: Ürün Bilgileri -->
+        <div class="col-lg-8 col-md-9 mb-4">
+            <div class="card shadow-sm border-0 rounded-3">
+                <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center border-bottom">
+                    <div>
+                        <h5 class="card-title fw-bold mb-0 text-dark">Ürün Düzenle</h5>
+                        <small class="text-muted">#@Model.Id numaralı ürün bilgilerini güncelleyin</small>
+                    </div>
+                    <a asp-area="Admin" asp-controller="Product" asp-action="Index" class="btn btn-sm btn-outline-secondary px-3" title="Listeye Dön">
+                        <i class="fa-solid fa-list me-1"></i> Ürün Listesi
+                    </a>
+                </div>
+
+                <div class="card-body p-4">
+                    <div asp-validation-summary="All" class="text-danger"></div>
+                    <!-- Ürün Adı -->
+                    <div class="row mb-3 align-items-center">
+                        <label asp-for="Name" class="col-sm-3 col-form-label fw-semibold text-secondary">Ürün Adı</label>
+                        <div class="col-sm-9">
+                            <input asp-for="Name" class="form-control" placeholder="Örn: Apple Watch Series 10" >
+                            <span asp-validation-for="Name" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <!-- Açıklama -->
+                    <div class="row mb-3">
+                        <label asp-for="Explanation" class="col-sm-3 col-form-label fw-semibold text-secondary">Açıklama</label>
+                        <div class="col-sm-9">
+                            <textarea asp-for="Explanation" rows="4" class="form-control" placeholder="Ürün açıklaması..."></textarea>
+                            <span asp-validation-for="Explanation" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <!-- Fiyat -->
+                    <div class="row mb-3 align-items-center">
+                        <label asp-for="Price" class="col-sm-3 col-form-label fw-semibold text-secondary">Fiyat (₺)</label>
+                        <div class="col-sm-9">
+                            <div class="input-group">
+                                <input asp-for="Price" type="number" step="0.01" class="form-control" >
+                                <span class="input-group-text bg-light text-muted fw-bold">₺</span>
+                            </div>
+                            <span asp-validation-for="Price" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <!-- Kategori Seçimi -->
+                    <div class="row mb-3 align-items-center">
+                        <label asp-for="CategoryId" class="col-sm-3 col-form-label fw-semibold text-secondary">Kategori</label>
+                        <div class="col-sm-9">
+                            <select asp-for="CategoryId" asp-items="ViewBag.Categories"  class="form-select"  >
+                                <option value="" disabled>Kategori Seçiniz</option>
+                            </select>
+                            <span asp-validation-for="CategoryId" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <!-- Durumlar: Aktif (Modern Switch) -->
+                    <div class="row mb-4">
+                        <label class="col-sm-3 col-form-label fw-semibold text-secondary pt-0">Görünürlük</label>
+                        <div class="col-sm-9 d-flex gap-4">
+                            <div class="form-check form-switch">
+                                <input asp-for="IsActive" class="form-check-input" type="checkbox" role="switch" id="switchAktif">
+                                <label class="form-check-label fw-semibold text-dark" for="switchAktif">Satışta (Aktif)</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Butonlar -->
+                    <div class="row">
+                        <div class="col-sm-9 offset-sm-3 d-flex gap-2">
+                            <button type="submit" class="btn btn-ty-primary px-4 py-2 fw-semibold">
+                                <i class="fa-solid fa-check me-1"></i> Değişiklikleri Kaydet
+                            </button>
+                            <a asp-area="Admin" asp-controller="Product" asp-action="Index" class="btn btn-light border px-3 py-2 text-secondary">
+                                İptal
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sağ Alan: Ürün Görseli -->
+        <div class="col-lg-4 col-md-3 mb-4">
+            <div class="card shadow-sm border-0 rounded-3">
+                <div class="card-header bg-white py-3 border-bottom">
+                    <h6 class="card-title fw-bold mb-0 text-dark">Ürün Görseli</h6>
+                </div>
+                <div class="card-body text-center p-3">
+                    <div class="image-preview-container mb-3 border rounded-3 p-2 bg-light d-flex align-items-center justify-content-center" style="height: 240px; overflow: hidden;">
+                        @if (!string.IsNullOrEmpty(Model.ImageName))
+                        {
+                            <img id="imagePreview" src="~/image/@Model.ImageName" alt="@Model.Name" class="img-fluid rounded" style="max-height: 100%; object-fit: contain;">
+                        }
+                        else
+                        {
+                            <img id="imagePreview" src="" alt="Önizleme" class="img-fluid rounded d-none" style="max-height: 100%; object-fit: contain;">
+                            <div id="noImagePlaceholder" class="text-muted text-center py-4">
+                                <i class="fa-regular fa-image fa-3x mb-2 d-block text-secondary opacity-50"></i>
+                                <span class="small">Görsel Yok</span>
+                            </div>
+                        }
+                    </div>
+
+                    <div class="input-group">
+                        <label class="input-group-text" for="imageFile" style="cursor: pointer;">Dosya Seç</label>
+
+                        <input type="text" id="imageName" name="ImageName" class="form-control" value="@Model.ImageName" readonly>
+
+                        <input type="file" id="imageFile" name="ImageFile" accept="image/*" hidden>
+                    </div>
+                    <small class="text-muted d-block mt-2 text-start" style="font-size: 11px;">Görseli değiştirmek istemiyorsanız boş bırakın.</small>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        const imageFile = document.getElementById("imageFile");
+        const imageName = document.getElementById("imageName");
+        const imagePreview = document.getElementById("imagePreview");
+        const placeholder = document.getElementById("noImagePlaceholder");
+
+        imageFile.addEventListener("change", function () {
+            if (this.files && this.files[0]) {
+                const file = this.files[0];
+                
+                // 1. Dosya adını input alanına yaz
+                imageName.value = file.name;
+
+                // 2. Seçilen resmi anında yukarıda önizle
+                if (imagePreview) {
+                    imagePreview.src = URL.createObjectURL(file);
+                    imagePreview.classList.remove("d-none");
+                }
+                if (placeholder) {
+                    placeholder.classList.add("d-none");
+                }
+            }
+        });
+    </script>
+}

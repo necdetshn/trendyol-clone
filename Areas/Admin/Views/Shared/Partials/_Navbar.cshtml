@@ -1,0 +1,61 @@
+@{
+    // O an açık olan Controller'ın adını alır
+    var aktifController = ViewContext.RouteData.Values["controller"]?.ToString();
+}
+
+<aside class="ty-sidebar">
+    <div class="ty-sidebar-header" >
+        <a asp-area="" asp-controller="Home" asp-action="Index" class="d-block text-decoration-none" style=""> 
+            <span class="badge-ty-partner" style="font-size:14px; border-radius: 50px;""><img src="~/Image/ters-ok.png" style="width:40px"> Trendyola Geri Dön</span>
+        </a>
+    </div>
+    <div class="ty-sidebar-header">
+        <a asp-area="Admin" asp-controller="Home" asp-action="Index" class="d-block text-decoration-none">
+            <span class="ty-logo">trendyol</span>
+            <span class="badge-ty-partner">satıcı paneli</span>
+        </a>
+    </div>
+
+    <!-- Menü Linkleri -->
+    <nav class="ty-sidebar-nav">
+        <div class="nav-group-title">KATALOG & SATIŞ</div>
+
+        <!-- Sadece Category açıldığında active (turuncu) olur -->
+        <a asp-area="Admin" asp-controller="Category" asp-action="Index" 
+           class="sidebar-link @(aktifController == "Category" ? "active" : "")">
+            <i class="fa-solid fa-layer-group"></i>
+            <span>Kategori</span>
+        </a>
+
+        <!-- Sadece Products açıldığında active (turuncu) olur -->
+        <a asp-area="Admin" asp-controller="Product" asp-action="Index" 
+           class="sidebar-link @(aktifController == "Product" ? "active" : "")">
+            <i class="fa-solid fa-box"></i>
+            <span>Ürün</span>
+        </a>
+
+        <!-- Sadece Order açıldığında active (turuncu) olur -->
+        <a asp-area="Admin" asp-controller="Order" asp-action="Index" 
+           class="sidebar-link d-flex justify-content-between align-items-center @(aktifController == "Order" ? "active" : "")">
+            <div class="d-flex align-items-center gap-2">
+                <i class="fa-solid fa-truck-fast"></i>
+                <span>Sipariş</span>
+            </div>
+            <span class="badge bg-danger rounded-pill">5</span>
+        </a>
+
+        <div class="nav-group-title mt-3">İÇERİK & AYARLAR</div>
+
+        <a asp-area="Admin" asp-controller="User" asp-action="Index" 
+           class="sidebar-link @(aktifController == "User" ? "active" : "")">
+            <i class="fa-solid fa-users"></i>
+            <span>Kullanıcı</span>
+        </a>
+
+        <a asp-area="Admin" asp-controller="Role" asp-action="Index" 
+           class="sidebar-link @(aktifController == "Role" ? "active" : "")">
+            <i class="fa-solid fa-user-shield"></i>
+            <span>Rol</span>
+        </a>
+    </nav>
+</aside>

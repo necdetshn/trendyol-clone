@@ -1,0 +1,16 @@
+<div class="container">    
+    <div class="right">
+        <a href="https://www.trendyol.com/giris?cb=/hesabim/indirim-kuponlari" class="link1">İndirim Kuponlarım</a>
+        <a href="https://partner.trendyol.com/onboarding/satici-formu" class="link1">Trendyol'da Satış Yap</a>
+        <a href="https://www.trendyol.com/s/meet-us" class="link1">Hakkımızda</a>
+        <a href="https://www.trendyol.com/yardim" class="link1"><img src="~/image/yardim.svg" class="svg-img">Yardım & Destek</a>
+    </div>
+</div>
+
+<div class="container">
+    @await Html.PartialAsync("Partials/Header/_Search")
+</div>
+<div class="container">
+    @await Component.InvokeAsync("Menu")
+</div>
+<hr>

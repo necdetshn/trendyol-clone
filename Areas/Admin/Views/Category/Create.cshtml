@@ -1,0 +1,62 @@
+@model CategoryCreateModel
+
+<div class="row justify-content-center">
+    <div class="col-lg-10 col-md-10">
+        <div class="card shadow-sm border-0 rounded-3">
+            
+            <!-- Başlık ve Listeye Dön Butonu -->
+            <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center border-bottom">
+                <div>
+                    <h5 class="card-title fw-bold mb-0 text-dark">Yeni Kategori Ekle</h5>
+                    <small class="text-muted">Kataloğa yeni bir ana kategori tanımlayın</small>
+                </div>
+                <a asp-area="Admin" asp-controller="Category" asp-action="Index" class="btn btn-sm btn-outline-secondary px-3" title="Listeye Dön">
+                    <i class="fa-solid fa-list me-1"></i> Listeye Dön
+                </a>
+            </div>
+
+            <!-- Form Alanı -->
+            <div class="card-body p-5">
+                <div asp-validation-summary="All" class="text-danger"></div>
+                <form asp-area="Admin" asp-controller="Category" asp-action="Create" method="post">
+                    
+                    <!-- Kategori Adı -->
+                    <div class="row mb-4 align-items-center">
+                        <label asp-for="Name" class="col-sm-2 col-form-label fw-semibold text-secondary text-center"></label>
+                        <div class="col-md-9">
+                            <input asp-for="Name" class="form-control" id="kategoriAdi" placeholder="Örn: Kadın Giyim">
+                            <span asp-validation-for="Name" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <!-- URL / Slug -->
+                    <div class="row mb-5 align-items-center">
+                        <label asp-for="Url" class="col-sm-2 col-form-label fw-semibold text-secondary text-center"></label>
+                        <div class="col-md-9">
+                            <div class="input-group">
+                                <span class="input-group-text bg-light text-muted">/</span>
+                                <input asp-for="Url" class="form-control" id="kategoriUrl" placeholder="kadin-giyim">
+                            </div>
+                            <span asp-validation-for="Url" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <!-- Butonlar -->
+                    <div class="row">
+                        <div class="col-sm-9 offset-sm-3 d-flex gap-2">
+                            <button type="submit" class="btn btn-ty-primary px-4 py-2 fw-semibold">
+                                <i class="fa-solid fa-check me-1"></i> Kategoriyi Kaydet
+                            </button>
+                            <a asp-area="Admin" asp-controller="Category" asp-action="Index" class="btn btn-light border px-3 py-2 text-secondary">
+                                İptal
+                            </a>
+                        </div>
+                    </div>
+
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {@await Html.PartialAsync("_ValidationScriptsPartial")}

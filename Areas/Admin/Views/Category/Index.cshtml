@@ -1,0 +1,86 @@
+@model List<CategoryGetModel>
+
+<div class="row"> 
+    <div class="col">
+        <div class="card shadow-sm border-0 rounded-3">
+            
+            @if (TempData["Mesaj"] != null)
+            {
+                <div class="alert alert-success alert-dismissible fade show d-flex align-items-center m-3 mb-0 border-0 rounded-3 shadow-none" role="alert">
+                    <i class="fa-solid fa-circle-check fs-5 me-2 text-success"></i>
+                    <div class="fw-semibold">
+                        @TempData["Mesaj"]
+                    </div>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Kapat"></button>
+                </div>
+            }
+            @if (TempData["Hata"] != null)
+            {
+                <div class="alert alert-danger alert-dismissible fade show d-flex align-items-center m-3 mb-0 border-0 rounded-3 shadow-none" role="alert">
+                    <i class="fa-solid fa-triangle-exclamation fs-5 me-2 text-danger"></i>
+                    <div class="fw-semibold">
+                        @TempData["Hata"]
+                    </div>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Kapat"></button>
+                </div>
+            }
+            <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center border-bottom">
+                <div>
+                    <h5 class="card-title fw-bold mb-0 text-dark">Kategori Yönetimi</h5>
+                    <small class="text-muted">Tüm aktif kategorilerinizi buradan yönetebilirsiniz.</small>
+                </div>
+                <a asp-area="Admin" asp-controller="Category" asp-action="Create" class="btn btn-ty-primary btn-sm px-3 py-2 fw-semibold">
+                    <i class="fa-solid fa-plus me-1"></i> Yeni Kategori Ekle
+                </a>
+            </div>
+            
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0 ty-table">
+                        <thead class="table-light text-secondary">
+                            <tr>
+                                <th style="width: 80px;" class="ps-4">ID</th>
+                                <th>Kategori Adı</th>
+                                <th>URL Yolu</th>
+                                <th>Ürün Sayısı</th>
+                                <th style="width: 150px;" class="text-end pe-4">İşlemler</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach(var category in Model)
+                            {
+                                <tr>
+                                    <td class="ps-4 fw-semibold text-muted">#@category.Id</td>
+                                    <td>
+                                        <span class="fw-bold text-dark">@category.Name</span>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-light text-dark border">/@category.Url</span>
+                                    </td>
+                                    <td>
+                                        <span class="badge-ty-count">@category.ProductCount Ürün</span>
+                                    </td> 
+                                    <td class="text-end pe-4">
+                                        @if(category.ProductCount==0){
+                                            <a asp-area="Admin" asp-controller="Category" asp-action="Delete" asp-route-id="@category.Id" class="btn btn-action-delete btn-sm" title="Sil">
+                                                <i class="fa-solid fa-trash"></i>
+                                            </a>
+                                        }
+                                        
+                                        <a asp-area="Admin" asp-controller="Category" asp-action="Edit" asp-route-id="@category.Id" class="btn btn-action-edit btn-sm" title="Düzenle">
+                                            <i class="fa-solid fa-pen-to-square"></i>
+                                        </a>
+                                        
+                                        <a href="/Admin/Product/@category.Url" class="btn btn-action-view btn-sm" title="Ürünleri Gör">
+                                            <i class="fa-solid fa-arrow-right"></i>
+                                        </a>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

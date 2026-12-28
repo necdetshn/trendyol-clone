@@ -1,0 +1,193 @@
+@model Settings
+
+@{
+    ViewData["Title"] = "Hesabım - Kullanıcı Bilgilerim";
+}
+
+<div class="container my-5" style="max-width: 1050px;">
+    
+    <!-- Sayfa Başlığı / Breadcrumb -->
+    <div class="d-flex align-items-center justify-content-between mb-4">
+        <div>
+            <h4 class="fw-bold mb-1" style="color: #333;">Hesabım</h4>
+            <small class="text-muted">Kullanıcı profil ve hesap bilgilerinizi bu sayfadan güncelleyebilirsiniz.</small>
+        </div>
+        <a href="/" class="btn btn-sm btn-outline-secondary px-3">
+            <i class="fa-solid fa-arrow-left me-1"></i> Alışverişe Dön
+        </a>
+    </div>
+
+    <!-- Başarı ve Hata Mesajları -->
+    @if (TempData["Mesaj"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show d-flex align-items-center border-0 shadow-sm rounded-3 mb-4" role="alert">
+            <i class="fa-solid fa-circle-check fs-5 me-2 text-success"></i>
+            <div>@TempData["Mesaj"]</div>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Kapat"></button>
+        </div>
+    }
+
+    @if (TempData["Hata"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show d-flex align-items-center border-0 shadow-sm rounded-3 mb-4" role="alert">
+            <i class="fa-solid fa-triangle-exclamation fs-5 me-2 text-danger"></i>
+            <div>@TempData["Hata"]</div>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Kapat"></button>
+        </div>
+    }
+
+    <div class="row g-4">
+        
+        <!-- Sol Panel: Profil Kartı & Hızlı Menü -->
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-sm rounded-3 p-4 mb-4 text-center">
+                <!-- Avatar -->
+                <div class="mx-auto d-flex align-items-center justify-content-center text-white fw-bold mb-3"
+                     style="width: 72px; height: 72px; border-radius: 50%; background: linear-gradient(135deg, #f27a1a, #ff9436); font-size: 26px; box-shadow: 0 4px 12px rgba(242, 122, 26, 0.3);">
+                    @(string.IsNullOrEmpty(Model.UserName) ? "U" : Model.UserName.Substring(0, 1).ToUpper())
+                </div>
+                <h5 class="fw-bold mb-1 text-dark">@Model.UserName</h5>
+                <p class="text-muted small mb-2">@Model.Email</p>
+
+                <!-- Rol Rozeti -->
+                <div>
+                    @if (User.IsInRole("Admin"))
+                    {
+                        <span class="badge bg-danger-subtle text-danger border border-danger-subtle px-3 py-1 rounded-pill">
+                            <i class="fa-solid fa-shield-halved me-1"></i> Yönetici (Admin)
+                        </span>
+                    }
+                    @if(User.IsInRole("Customer"))
+                    {
+                        <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-3 py-1 rounded-pill">
+                            <i class="fa-solid fa-user me-1"></i> Müşteri (Customer)
+                        </span>
+                    }
+                </div>
+            </div>
+
+            <!-- Sol Menü Linkleri -->
+            <div class="list-group border-0 shadow-sm rounded-3 overflow-hidden">
+                <a href="#" class="list-group-item list-group-item-action d-flex align-items-center justify-content-between p-3 border-0 active"
+                   style="background-color: #f27a1a; border-color: #f27a1a;">
+                    <span><i class="fa-solid fa-user-gear me-2"></i> Kullanıcı Bilgilerim</span>
+                    <i class="fa-solid fa-chevron-right small"></i>
+                </a>
+                @if (User.IsInRole("Admin"))
+                {
+                    <a asp-area="Admin" asp-controller="Home" asp-action="Index" class="list-group-item list-group-item-action d-flex align-items-center justify-content-between p-3 border-0 border-top text-dark">
+                        <span><i class="fa-solid fa-gauge-high me-2 text-warning"></i> Admin Paneline Git</span>
+                        <i class="fa-solid fa-chevron-right small text-muted"></i>
+                    </a>
+                }
+                <a asp-controller="Account" asp-action="LogOut" class="list-group-item list-group-item-action d-flex align-items-center justify-content-between p-3 border-0 border-top text-danger">
+                    <span><i class="fa-solid fa-right-from-bracket me-2"></i> Çıkış Yap</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- Sağ Panel: Güncelleme Formu -->
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm rounded-3 p-4 p-md-5 bg-white">
+                
+                <form asp-controller="Account" asp-action="Settings" method="post">
+                    
+                    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                    <!-- Bölüm 1: Profil Bilgileri -->
+                    <div class="d-flex align-items-center pb-2 mb-4 border-bottom">
+                        <i class="fa-regular fa-id-card fs-5 me-2 text-warning" style="color: #f27a1a !important;"></i>
+                        <h5 class="fw-bold mb-0 text-dark">Üyelik Bilgilerim</h5>
+                    </div>
+
+                    <div class="row g-3 mb-4">
+                        <!-- Kullanıcı Adı -->
+                        <div class="col-md-6">
+                            <label asp-for="UserName" class="form-label fw-semibold text-secondary small">Kullanıcı Adı</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light border-end-0 text-muted"><i class="fa-regular fa-user"></i></span>
+                                <input asp-for="UserName" class="form-control border-start-0 ps-0" placeholder="Kullanıcı adınız" />
+                            </div>
+                            <span asp-validation-for="UserName" class="text-danger small"></span>
+                        </div>
+
+                        <!-- E-Posta -->
+                        <div class="col-md-6">
+                            <label asp-for="Email" class="form-label fw-semibold text-secondary small">E-Posta Adresi</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light border-end-0 text-muted"><i class="fa-regular fa-envelope"></i></span>
+                                <input asp-for="Email" type="email" class="form-control border-start-0 ps-0" placeholder="E-Posta adresiniz" />
+                            </div>
+                            <span asp-validation-for="Email" class="text-danger small"></span>
+                        </div>
+
+                        <!-- Cinsiyet -->
+                        <div class="col-md-12 mt-3">
+                            <label class="form-label fw-semibold text-secondary small d-block">Cinsiyet</label>
+                            <div class="d-flex gap-4">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="radio" asp-for="Gender" value="Kadin" id="genderFemale" />
+                                    <label class="form-check-label fw-medium" for="genderFemale">Kadın</label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="radio" asp-for="Gender" value="Erkek" id="genderMale" />
+                                    <label class="form-check-label fw-medium" for="genderMale">Erkek</label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="radio" asp-for="Gender" value="" id="genderUnspecified" />
+                                    <label class="form-check-label text-muted" for="genderUnspecified">Belirtmek İstemiyorum</label>
+                                </div>
+                            </div>
+                            <span asp-validation-for="Gender" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <!-- Bölüm 2: Şifre Değiştirme -->
+                    <div class="d-flex align-items-center pb-2 mb-3 mt-5 border-bottom">
+                        <i class="fa-solid fa-lock fs-5 me-2" style="color: #f27a1a !important;"></i>
+                        <h5 class="fw-bold mb-0 text-dark">Şifre Değiştir</h5>
+                        <small class="text-muted ms-2">(Şifrenizi değiştirmek istemiyorsanız boş bırakın)</small>
+                    </div>
+
+                    <div class="row g-3 mb-4">
+                        <!-- Mevcut Şifre -->
+                        <div class="col-md-12">
+                            <label asp-for="CurrentPassword" class="form-label fw-semibold text-secondary small">Mevcut Şifre</label>
+                            <input asp-for="CurrentPassword" type="password" class="form-control" placeholder="Mevcut şifrenizi giriniz" autocomplete="current-password" />
+                            <span asp-validation-for="CurrentPassword" class="text-danger small"></span>
+                        </div>
+
+                        <!-- Yeni Şifre -->
+                        <div class="col-md-6">
+                            <label asp-for="NewPassword" class="form-label fw-semibold text-secondary small">Yeni Şifre</label>
+                            <input asp-for="NewPassword" type="password" class="form-control" placeholder="En az 8 karakter" autocomplete="new-password" />
+                            <span asp-validation-for="NewPassword" class="text-danger small"></span>
+                        </div>
+
+                        <!-- Yeni Şifre Tekrar -->
+                        <div class="col-md-6">
+                            <label asp-for="ConfirmPassword" class="form-label fw-semibold text-secondary small">Yeni Şifre (Tekrar)</label>
+                            <input asp-for="ConfirmPassword" type="password" class="form-control" placeholder="Yeni şifrenizi tekrar giriniz" autocomplete="new-password" />
+                            <span asp-validation-for="ConfirmPassword" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <!-- Kaydet Butonu -->
+                    <div class="d-flex justify-content-end mt-4 pt-3 border-top">
+                        <button type="submit" class="btn text-white px-5 py-2 fw-semibold" style="background-color: #f27a1a; border-radius: 6px;">
+                            <i class="fa-solid fa-check me-1"></i> Güncelle
+                        </button>
+                    </div>
+
+                </form>
+
+            </div>
+        </div>
+
+    </div>
+
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,261 @@
+@model Product
+
+@{
+    ViewData["Title"] = Model.Name;
+}
+
+<div class="container my-4">
+
+    <!-- Breadcrumb (Sayfa Yolu) -->
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb" style="font-size: 13px;">
+            <li class="breadcrumb-item">
+                <a href="/" class="text-decoration-none text-muted">
+                    <i class="fa-solid fa-house me-1"></i> Anasayfa
+                </a>
+            </li>
+            @if (Model.Category != null)
+            {
+                <li class="breadcrumb-item">
+                    <a href="/Product/@Model.Category.Url" class="text-decoration-none text-muted">
+                        @Model.Category.Name
+                    </a>
+                </li>
+            }
+            <li class="breadcrumb-item active text-dark fw-semibold" aria-current="page">
+                @Model.Name
+            </li>
+        </ol>
+    </nav>
+
+    <!-- Ana Ürün Kartı -->
+    <div class="product-detail-card">
+        <div class="row g-4 g-lg-5">
+            
+            <!-- SOL KOLON: Ürün Görseli & Galerisi -->
+            <div class="col-lg-6">
+                <div class="detail-img-wrapper">
+                    <span class="detail-badge-fast">
+                        <i class="fa-solid fa-bolt me-1"></i> Hızlı Teslimat
+                    </span>
+                    <button type="button" class="detail-fav-floating" title="Favorilere Ekle" onclick="toggleDetailFav(this)">
+                        <i class="fa-regular fa-heart"></i>
+                    </button>
+                    <img src="~/image/@Model.Image" alt="@Model.Name" id="mainProductImg" class="detail-main-img" />
+                </div>
+
+                <!-- Küçük Önizleme Resimleri (Thumbnail) -->
+                <div class="thumbnails-strip">
+                    <div class="thumb-box active" onclick="changeImage(this, '/image/@Model.Image')">
+                        <img src="~/image/@Model.Image" alt="Açı 1" />
+                    </div>
+                    <div class="thumb-box" onclick="changeImage(this, '/image/@Model.Image')">
+                        <img src="~/image/@Model.Image" alt="Açı 2" />
+                    </div>
+                    <div class="thumb-box" onclick="changeImage(this, '/image/@Model.Image')">
+                        <img src="~/image/@Model.Image" alt="Açı 3" />
+                    </div>
+                </div>
+
+                <!-- Güven ve Teslimat Avantajları Rozetleri -->
+                <div class="row g-2 mt-3 text-center">
+                    <div class="col-4">
+                        <div class="p-2 border rounded-2 bg-light text-muted" style="font-size: 11px;">
+                            <i class="fa-solid fa-shield-halved text-success d-block fs-5 mb-1"></i>
+                            Orijinal Ürün
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="p-2 border rounded-2 bg-light text-muted" style="font-size: 11px;">
+                            <i class="fa-solid fa-truck-fast text-warning d-block fs-5 mb-1" style="color: #f27a1a !important;"></i>
+                            Yarın Kargoda
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="p-2 border rounded-2 bg-light text-muted" style="font-size: 11px;">
+                            <i class="fa-solid fa-arrow-rotate-left text-primary d-block fs-5 mb-1"></i>
+                            15 Gün Kolay İade
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SAĞ KOLON: Ürün Detayları & Satın Alma Alanı -->
+            <div class="col-lg-6">
+                
+                <!-- Marka & Başlık -->
+                @if (Model.Category != null)
+                {
+                    <a href="/Product/@Model.Category.Url" class="detail-brand-badge">
+                        @Model.Category.Name Koleksiyonu
+                    </a>
+                }
+                <h1 class="detail-title">@Model.Name</h1>
+
+                <!-- Değerlendirme & Ürün No Barı -->
+                <div class="detail-rating-bar">
+                    <div class="text-warning small d-flex align-items-center">
+                        <i class="fa-solid fa-star"></i>
+                        <i class="fa-solid fa-star"></i>
+                        <i class="fa-solid fa-star"></i>
+                        <i class="fa-solid fa-star"></i>
+                        <i class="fa-solid fa-star-half-stroke"></i>
+                        <strong class="text-dark ms-1">4.8</strong>
+                    </div>
+                    <span class="text-muted small">|</span>
+                    <a href="#reviews" class="text-decoration-none text-muted small">
+                        <strong>1.248</strong> Değerlendirme
+                    </a>
+                    <span class="text-muted small">|</span>
+                    <span class="text-muted small">
+                        <i class="fa-regular fa-heart text-danger me-1"></i> <strong>8.950</strong> Favori
+                    </span>
+                    <span class="text-muted small ms-auto">Ürün No: #@Model.Id</span>
+                </div>
+
+                <!-- Satıcı Kartı -->
+                <div class="detail-seller-card">
+                    <div>
+                        <span class="text-muted">Satıcı:</span> 
+                        <strong class="text-dark ms-1">Trendyol</strong>
+                        <span class="badge bg-success ms-2" style="font-size: 11px;">9.8</span>
+                    </div>
+                    <a href="#" class="text-decoration-none fw-semibold" style="color: #f27a1a; font-size: 12px;">
+                        <i class="fa-regular fa-comment-dots me-1"></i> Satıcıya Sor
+                    </a>
+                </div>
+
+                <!-- Fiyat Kartı -->
+                <div class="detail-price-box">
+                    <div>
+                        <div class="detail-price-old">@((Model.Price * 1.20).ToString("N2")) TL</div>
+                        <div class="detail-price-main">@Model.Price.ToString("N2") TL</div>
+                    </div>
+                    <div>
+                        <span class="badge bg-danger px-3 py-2 fs-6">
+                            %20 İndirim
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Adet ve Sepete Ekle Butonu -->
+                <div class="detail-action-row">
+                    <!-- Adet Stepper -->
+                    <div class="detail-qty-picker">
+                        <button type="button" class="detail-qty-btn" onclick="changeQty(-1)">−</button>
+                        <input type="text" id="detailQty" class="detail-qty-input" value="1" readonly />
+                        <button type="button" class="detail-qty-btn" onclick="changeQty(1)">+</button>
+                    </div>
+
+                    <!-- Sepete Ekle Butonu -->
+                    <a href="/Cart/AddToCart/@Model.Id" class="btn-detail-add-cart" id="btnAddToCart">
+                        <i class="fa-solid fa-basket-shopping me-2"></i> SEPETE EKLE
+                    </a>
+
+                    <!-- Büyük Favori Butonu -->
+                    <button type="button" class="btn-detail-fav-large" title="Favorilere Ekle" onclick="toggleDetailFav(this)">
+                        <i class="fa-regular fa-heart"></i>
+                    </button>
+                </div>
+
+                <!-- Teslimat & Kargo Avantajları -->
+                <div class="delivery-features-box">
+                    <div class="delivery-feature-item">
+                        <i class="fa-solid fa-truck text-muted me-2" style="width: 18px;"></i>
+                        <span><strong>Kargo Bedava:</strong> 500 TL ve üzeri tüm alışverişlerde ücretsiz kargo.</span>
+                    </div>
+                    <div class="delivery-feature-item">
+                        <i class="fa-solid fa-clock text-muted me-2" style="width: 18px;"></i>
+                        <span><strong>Tahmini Teslimat:</strong> 1 - 2 iş günü içinde kapınızda.</span>
+                    </div>
+                    <div class="delivery-feature-item">
+                        <i class="fa-solid fa-shield text-muted me-2" style="width: 18px;"></i>
+                        <span><strong>Güvenli Ödeme:</strong> 256-Bit SSL ile kart bilgileriniz %100 korunur.</span>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Alt Bölüm: Ürün Açıklaması & Teslimat Koşulları -->
+        <div class="mt-5 pt-4 border-top">
+            <h5 class="fw-bold text-dark mb-3">
+                <i class="fa-regular fa-file-lines me-2 text-warning" style="color: #f27a1a !important;"></i> Ürün Açıklaması
+            </h5>
+            <div class="p-4 bg-light rounded-3 mb-4">
+                <p class="text-secondary mb-0" style="line-height: 1.8; font-size: 15px;">
+                    @(string.IsNullOrWhiteSpace(Model.Explanation) 
+                        ? "Bu ürün birinci sınıf kaliteli materyallerden üretilmiş olup günlük kullanım için son derece uygundur." 
+                        : Model.Explanation)
+                </p>
+            </div>
+
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <div class="p-3 border rounded-3 bg-white h-100">
+                        <h6 class="fw-bold text-dark mb-2">
+                            <i class="fa-solid fa-truck-fast text-success me-2"></i> Kargo & Teslimat
+                        </h6>
+                        <p class="text-muted small mb-0" style="line-height: 1.6;">
+                            Siparişleriniz 24 saat içerisinde kargoya teslim edilir. 500 TL ve üzeri tüm siparişlerinizde kargo ücretsizdir.
+                        </p>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="p-3 border rounded-3 bg-white h-100">
+                        <h6 class="fw-bold text-dark mb-2">
+                            <i class="fa-solid fa-arrow-rotate-left text-primary me-2"></i> 15 Gün Koşulsuz İade
+                        </h6>
+                        <p class="text-muted small mb-0" style="line-height: 1.6;">
+                            Ürünü teslim aldığınız tarihten itibaren 15 gün içinde ücretsiz ve kolayca iade edebilirsiniz.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+</div>
+
+@section Scripts {
+    <script>
+
+        // Adet artırma / azaltma
+        function changeQty(delta) {
+            const input = document.getElementById('detailQty');
+            let val = parseInt(input.value) || 1;
+            val += delta;
+            if (val >= 1 && val <= 10) {
+                input.value = val;
+            }
+        }
+
+        // Küçük resim tıklama (önizleme)
+        function changeImage(box, src) {
+            document.querySelectorAll('.thumb-box').forEach(b => b.classList.remove('active'));
+            box.classList.add('active');
+            const mainImg = document.getElementById('mainProductImg');
+            if (mainImg) {
+                mainImg.style.opacity = '0.5';
+                setTimeout(() => {
+                    mainImg.src = src;
+                    mainImg.style.opacity = '1';
+                }, 150);
+            }
+        }
+
+        // Favorilere ekle butonu
+        function toggleDetailFav(btn) {
+            btn.classList.toggle('active');
+            const icon = btn.querySelector('i');
+            if (btn.classList.contains('active')) {
+                icon.classList.remove('fa-regular');
+                icon.classList.add('fa-solid');
+            } else {
+                icon.classList.remove('fa-solid');
+                icon.classList.add('fa-regular');
+            }
+        }
+    </script>
+}

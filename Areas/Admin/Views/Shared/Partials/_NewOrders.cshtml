@@ -1,0 +1,45 @@
+<div class="row">
+    <div class="col">
+        <div class="card shadow-sm border-0 rounded-3">
+            <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center border-bottom">
+                <h5 class="card-title fw-bold mb-0 text-dark">Son Gelen Siparişler</h5>
+                <span class="badge bg-light text-muted border">Bekleyen: 5 Sipariş</span>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0 ty-table">
+                        <thead class="table-light text-secondary">
+                            <tr>
+                                <th class="ps-4">Sipariş No</th>
+                                <th>Müşteri</th>
+                                <th>Toplam Tutar</th>
+                                <th>Tarih</th>
+                                <th>Sipariş Durumu</th>
+                                <th style="width: 80px;" class="text-end pe-4">Detay</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @for (int i = 2; i <= 6; i++)
+                            {
+                                <tr>
+                                    <td class="ps-4 fw-bold text-ty-orange">#TY-@i</td>
+                                    <td><strong>Necdet Yusuf Şahin</strong></td>
+                                    <td class="fw-bold text-dark">2.000 ₺</td>
+                                    <td class="text-muted small">22.09.2026</td>
+                                    <td>
+                                        <span class="badge-ty-status">Onay Bekliyor</span>
+                                    </td>
+                                    <td class="text-end pe-4">
+                                        <a href="#" class="btn btn-action-edit btn-sm" title="Siparişi İncele">
+                                            <i class="fa-solid fa-pen-to-square"></i>
+                                        </a>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

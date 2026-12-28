@@ -1,0 +1,16 @@
+@model List<Category>
+
+<div class="menu">
+    <a href="/Product" class="link3"><img src="~/image/menu.svg" id="kategori" class="svg-img-menu">Kategoriler <span class="yeni">Yeni</span></a>
+    @foreach (var category in Model)
+    {
+        if (category.Name == "Flaş Ürünler" || category.Name == "Çok Satanlar")
+        {
+            <a href="/Product/@category.Url" class="link3">@category.Name <span class="yeni">Yeni</span></a>
+        }
+        else
+        {
+            <a href="/Product/@category.Url" class="link3">@category.Name</a>
+        }
+    }
+</div>

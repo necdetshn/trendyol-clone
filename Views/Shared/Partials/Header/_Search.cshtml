@@ -1,0 +1,62 @@
+<div class="center">
+    <!-- 1. Logo Alanı -->
+    <a asp-controller="home" asp-action="index" class="logo-link">
+        <img src="~/image/logo1.svg" title="Trendyol" class="logo1">
+    </a>
+
+    <!-- 2. Arama Alanı -->
+    <form asp-controller="Product" asp-action="index" method="get" name="q" class="arama" id="arama">
+        <button class="svg-img-color" style="border:none" type="submit">
+            <img src="~/image/arama.svg" id="svg-img-color">
+        </button>
+        <input type="text" id="sil" placeholder="Ürün, kategori veya marka ara">
+        @await Html.PartialAsync("Partials/Header/_SearchPopUp")
+    </form>
+
+    <!-- 3. Sağ Kısım -->
+    <div class="right">
+        <!-- Giriş Yap / Profil Dropdown -->
+        <div class="user-dropdown" id="giris">
+            @if (User.Identity?.IsAuthenticated == true)
+            {
+                <!-- Giriş Yapılmışsa: Kullanıcı Adı -->
+                <a href=""class="link2" id="name" style="padding: 20px;">
+                    <img src="~/image/giris.svg" class="svg-img">@User.Identity.Name
+                </a>
+                
+                <!-- Açılan Popup (Giriş Yapılmışsa) -->
+                <div id="logInPopUp">
+                    
+                    <a asp-controller="Account" asp-action="Settings" id="settings">Hesabım</a>
+                    @if (User.IsInRole("Admin"))
+                    {
+                        <a asp-area="Admin" asp-controller="Home" asp-action="Index" id="admin">Admin Panel</a>
+                    }
+                    <a asp-controller="Account" asp-action="LogOut" id="logOut">Çıkış Yap</a>
+                    
+                </div>
+            }
+            else
+            {
+                <!-- Giriş Yapılmamışsa: Varsayılan "Giriş Yap" -->
+                <a href="/" class="link2 " style="padding : 20px;">
+                    <img src="~/image/giris.svg" class="svg-img">Giriş Yap
+                </a>
+
+                <!-- Açılan Popup (Giriş Yapılmamışsa) -->
+                <div id="logInPopUp">
+                    <a asp-controller="Account" asp-action="LogIn" id="logIn">Giriş Yap</a>
+                    <a asp-controller="Account" asp-action="SignUp" id="signUp">Kayıt Ol</a> 
+                </div>
+            }
+        </div>
+
+        <a href="/" class="link2">
+            <img src="~/image/favorilerim.svg" title="Favorilerim" class="svg-img">Favorilerim
+        </a>
+
+        <a asp-controller="Cart" asp-action="Index" class="link2">
+            <img src="~/image/sepetim.svg" title="Sepetim" class="svg-img">Sepetim
+        </a>
+    </div>
+</div>

@@ -1,0 +1,312 @@
+:root {
+    --ty-orange: #f27a1a;
+    --ty-orange-hover: #d6650f;
+    --ty-orange-soft: #fff4ec;
+}
+
+body.ty-body {
+    background-color: #f4f5f8;
+    font-family: 'Source Sans 3', sans-serif;
+    color: #333333;
+}
+
+/* Navbar */
+.badge-ty-partner {
+    background-color: var(--ty-orange-soft);
+    color: var(--ty-orange);
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 4px;
+    text-transform: uppercase;
+}
+
+.ty-nav-link {
+    color: #4b5563 !important;
+    font-weight: 600;
+    font-size: 14px;
+    padding: 8px 12px !important;
+    border-radius: 6px;
+    transition: all 0.2s;
+}
+
+.ty-nav-link:hover,
+.ty-nav-link.active {
+    color: var(--ty-orange) !important;
+    background-color: var(--ty-orange-soft);
+}
+
+.avatar-circle {
+    width: 32px;
+    height: 32px;
+    background-color: var(--ty-orange);
+    color: #fff;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+/* Butonlar */
+.btn-ty-primary {
+    background-color: var(--ty-orange);
+    color: #fff;
+    border: none;
+}
+
+.btn-ty-primary:hover {
+    background-color: var(--ty-orange-hover);
+    color: #fff;
+}
+
+.btn-action-edit {
+    background-color: #f8fafc;
+    border: 1px solid #e2e8f0;
+    color: #475569;
+}
+
+.btn-action-edit:hover {
+    background-color: var(--ty-orange-soft);
+    border-color: var(--ty-orange);
+    color: var(--ty-orange);
+}
+
+.btn-action-view {
+    background-color: var(--ty-orange-soft);
+    border: 1px solid rgba(242, 122, 26, 0.2);
+    color: var(--ty-orange);
+}
+
+.btn-action-view:hover {
+    background-color: var(--ty-orange);
+    color: #fff;
+}
+
+.btn-action-delete {
+    background-color: #f8fafc;
+    border: 1px solid #e2e8f0;
+    color: #dc3545;
+}
+
+.btn-action-delete:hover {
+    background-color: #fee2e2;
+    border-color: #ef4444;
+    color: #dc3545;
+}
+
+/* Kart Vurguları & İkonlar */
+.border-ty-orange {
+    border-color: var(--ty-orange) !important;
+}
+
+.text-ty-orange {
+    color: var(--ty-orange) !important;
+}
+
+.stat-icon-circle {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+}
+
+.stat-orange { background-color: var(--ty-orange-soft); color: var(--ty-orange); }
+.stat-green  { background-color: #ecfdf5; color: #10b981; }
+.stat-blue   { background-color: #eff6ff; color: #3b82f6; }
+.stat-yellow { background-color: #fffbeb; color: #f59e0b; }
+
+/* Tablolar & Rozetler */
+.ty-table th {
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    padding: 12px 16px;
+}
+
+.ty-table td {
+    padding: 14px 16px;
+    font-size: 14px;
+}
+
+.badge-ty-count {
+    background-color: #f1f5f9;
+    color: #475569;
+    font-weight: 600;
+    font-size: 12px;
+    padding: 4px 10px;
+    border-radius: 99px;
+}
+
+.badge-ty-status {
+    background-color: var(--ty-orange-soft);
+    color: var(--ty-orange);
+    font-weight: 700;
+    font-size: 12px;
+    padding: 5px 10px;
+    border-radius: 6px;
+    border: 1px solid rgba(242, 122, 26, 0.2);
+}
+
+/* Sayfayı ve Menüyü Yan Yana Koyar */
+.ty-admin-wrapper {
+    display: flex;
+    min-height: 100vh;
+}
+
+/* Sol Dik Menü */
+.ty-sidebar {
+    width: 240px;
+    background-color: #ffffff;
+    border-right: 1px solid #e6e8ec;
+    display: flex;
+    flex-direction: column;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    flex-shrink: 0;
+}
+
+.ty-sidebar-header {
+    padding: 20px;
+    border-bottom: 1px solid #e6e8ec;
+}
+
+.ty-logo {
+    font-size: 30px;
+    font-weight: 900;
+    color: #1e293b;
+    display: block;
+}
+
+.badge-ty-partner {
+    display: inline-block;
+    background-color: #fff4ec;
+    color: #f27a1a;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 6px;
+    border-radius: 4px;
+    text-transform: uppercase;
+}
+
+.ty-sidebar-nav {
+    padding: 16px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.nav-group-title {
+    font-size: 11px;
+    font-weight: 700;
+    color: #94a3b8;
+    padding: 8px 12px 4px 12px;
+}
+
+.sidebar-link {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 14px;
+    color: #475569;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 600;
+    border-radius: 6px;
+    transition: all 0.2s;
+}
+
+.sidebar-link:hover,
+.sidebar-link.active {
+    background-color: #fff4ec;
+    color: #f27a1a;
+}
+
+/* Sağdaki İçerik Alanı */
+.ty-main-viewport {
+    flex-grow: 1;
+    min-width: 0;
+    background-color: #f4f5f8;
+}
+/* --- TABLO METİN VE HİZALAMA DÜZELTMESİ --- */
+.ty-table {
+    width: 100%;
+    border-collapse: collapse;
+    background-color: #ffffff;
+}
+
+/* Başlıklar tek satır kalsın, sıkışmasın */
+.ty-table th {
+    white-space: nowrap;
+    padding: 12px 14px !important;
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.4 !important;
+    vertical-align: middle;
+}
+
+/* Hücreler arasındaki satır aralığını açar ve üst üste binmeyi önler */
+.ty-table td {
+    padding: 10px 14px !important;
+    font-size: 14px;
+    line-height: 1.5 !important; /* Yazıların üst üste binmesini kesin engeller */
+    vertical-align: middle;
+}
+
+/* Ürün resmini tam 48x48px kutuya hapseder, tablonun dağılmasını önler */
+.product-img-box {
+    width: 48px !important;
+    height: 48px !important;
+    min-width: 48px !important;
+    max-width: 48px !important;
+    object-fit: contain;
+    background-color: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    display: block;
+    margin: 0 auto;
+}
+
+/* Fiyat ve Butonlar asla 2 satıra kırılmasın */
+.ty-nowrap {
+    white-space: nowrap !important;
+}
+
+/* Ürün adının rahat nefes alması için minimum genişlik */
+.col-product-name {
+    min-width: 220px;
+}
+
+.headd{
+    position: sticky;
+    top: 0px; 
+    z-index: 10;
+}
+
+#scroll{
+    overflow-y: auto;
+    max-height: 62vh;
+}
+#scroll::-webkit-scrollbar {
+    width: 7px;
+}
+
+#scroll::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 0px 0px 10px 10px;
+}
+
+#scroll::-webkit-scrollbar-thumb {
+    background: #000000;
+    border-radius: 10px;
+}
+
+#scroll::-webkit-scrollbar-thumb:hover {
+    background: #555;
+}

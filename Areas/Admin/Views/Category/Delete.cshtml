@@ -1,0 +1,92 @@
+@model Category
+
+<div class="row justify-content-center">
+    <div class="col-lg-6 col-md-8">
+        <div class="card shadow-sm border-0 rounded-3">
+            <!-- Başlık -->
+            <div class="card-header bg-white py-3 border-bottom d-flex justify-content-between align-items-center">
+                <div>
+                    <h5 class="card-title fw-bold mb-0 text-danger">
+                        <i class="fa-solid fa-triangle-exclamation me-2"></i> Kategoriyi Sil
+                    </h5>
+                    <small class="text-muted">Bu işlem geri alınamaz. Silmek istediğiniz kategoriyi lütfen onaylayın.</small>
+                </div>
+                <a asp-area="Admin" asp-controller="Category" asp-action="Index" class="btn btn-sm btn-outline-secondary px-3">
+                    <i class="fa-solid fa-arrow-left me-1"></i> Listeye Dön
+                </a>
+            </div>
+
+            <!-- İçerik -->
+            <div class="card-body p-4">
+                @if (Model.Products != null && Model.Products.Count > 0)
+                {
+                    <div class="alert alert-warning d-flex align-items-center mb-4 border-0 rounded-3 py-3" role="alert">
+                        <i class="fa-solid fa-circle-exclamation fs-4 me-3 text-warning"></i>
+                        <div>
+                            <strong>Dikkat:</strong> Bu kategoriye bağlı <strong>@Model.Products.Count</strong> adet ürün bulunmaktadır. Kategoriyi silmeden önce ürünleri başka bir kategoriye taşımalı veya silmelisiniz.
+                        </div>
+                    </div>
+                }
+                else
+                {
+                    <div class="alert alert-danger d-flex align-items-center mb-4 border-0 rounded-3 py-3" role="alert">
+                        <i class="fa-solid fa-circle-exclamation fs-4 me-3 text-danger"></i>
+                        <div>
+                            <strong>Dikkat:</strong> Aşağıdaki kategoriyi kalıcı olarak silmek üzeresiniz.
+                        </div>
+                    </div>
+                }
+
+                <div class="bg-light p-3 rounded-3 mb-4 border">
+                    <table class="table table-sm table-borderless mb-0">
+                        <tbody>
+                            <tr>
+                                <th style="width: 140px;" class="text-secondary">Kategori ID:</th>
+                                <td class="fw-bold">#@Model.Id</td>
+                            </tr>
+                            <tr>
+                                <th class="text-secondary">Kategori Adı:</th>
+                                <td class="fw-bold fs-6 text-dark">@Model.Name</td>
+                            </tr>
+                            <tr>
+                                <th class="text-secondary">URL Yolu:</th>
+                                <td>
+                                    <span class="badge bg-white text-dark border">/@Model.Url</span>
+                                </td>
+                            </tr>
+                            <tr>
+                                <th class="text-secondary">Bağlı Ürün Sayısı:</th>
+                                <td>
+                                    <span class="badge-ty-count">@(Model.Products?.Count ?? 0) Ürün</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Onay Formu -->
+                <form asp-area="Admin" asp-controller="Category" asp-action="Delete" method="post" class="pt-2 border-top d-flex gap-2 justify-content-end">
+                    <input type="hidden" asp-for="Id" />
+                    
+                    <a asp-area="Admin" asp-controller="Category" asp-action="Index" class="btn btn-light border px-4 py-2 text-secondary fw-semibold">
+                        İptal
+                    </a>
+                    
+                    @if (Model.Products != null && Model.Products.Count > 0)
+                    {
+                        <button type="button" class="btn btn-danger px-4 py-2 fw-semibold" disabled title="Ürün içeren kategori silinemez">
+                            <i class="fa-solid fa-trash me-1"></i> Silinemez (Ürün İçeriyor)
+                        </button>
+                    }
+                    else
+                    {
+                        <button type="submit" class="btn btn-danger px-4 py-2 fw-semibold">
+                            <i class="fa-solid fa-trash me-1"></i> Evet, Bu Kategoriyi Sil
+                        </button>
+                    }
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+

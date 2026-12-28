@@ -1,0 +1,128 @@
+@using dotnet_trendyol.Models.User
+@model IEnumerable<Role>
+
+@{
+    ViewData["Title"] = "Rol Yönetimi";
+}
+
+<div class="row">
+    <div class="col">
+        <div class="card shadow-sm border-0 rounded-3">
+            
+            @if (TempData["Mesaj"] != null)
+            {
+                <div class="alert alert-success alert-dismissible fade show d-flex align-items-center m-3 mb-0 border-0 rounded-3 shadow-none" role="alert">
+                    <i class="fa-solid fa-circle-check fs-5 me-2 text-success"></i>
+                    <div class="fw-semibold">
+                        @TempData["Mesaj"]
+                    </div>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Kapat"></button>
+                </div>
+            }
+
+            @if (TempData["Hata"] != null)
+            {
+                <div class="alert alert-danger alert-dismissible fade show d-flex align-items-center m-3 mb-0 border-0 rounded-3 shadow-none" role="alert">
+                    <i class="fa-solid fa-triangle-exclamation fs-5 me-2 text-danger"></i>
+                    <div class="fw-semibold">
+                        @TempData["Hata"]
+                    </div>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Kapat"></button>
+                </div>
+            }
+
+            <!-- Üst Başlık & Yeni Rol Ekle Butonu -->
+            <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center border-bottom">
+                <div>
+                    <h5 class="card-title fw-bold mb-0 text-dark">Rol Yönetimi</h5>
+                    <small class="text-muted">Sistemdeki kullanıcı yetkilendirme rollerini buradan yönetebilirsiniz.</small>
+                </div>
+                <a asp-area="Admin" asp-controller="Role" asp-action="Create" class="btn btn-ty-primary btn-sm px-3 py-2 fw-semibold">
+                    <i class="fa-solid fa-shield-plus me-1"></i> Yeni Rol Ekle
+                </a>
+            </div>
+
+            <!-- Tablo Alanı -->
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0 ty-table">
+                        <thead class="table-light text-secondary">
+                            <tr>
+                                <th style="width: 70px;" class="ps-4">#</th>
+                                <th>Rol ID</th>
+                                <th>Rol Adı</th>
+                                <th>Normalize Adı</th>
+                                <th style="width: 150px;" class="text-end pe-4">İşlemler</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (Model != null && Model.Any())
+                            {
+                                int sira = 1;
+                                foreach (var role in Model)
+                                {
+                                    <tr>
+                                        <!-- Sıra No & İkon -->
+                                        <td class="ps-4">
+                                            <div class="stat-icon-circle stat-orange" style="width: 36px; height: 36px; font-size: 14px; font-weight: 700;">
+                                                <i class="fa-solid fa-shield-halved"></i>
+                                            </div>
+                                        </td>
+
+                                        <!-- Rol ID -->
+                                        <td>
+                                            <span class="fw-bold text-dark">#@role.Id</span>
+                                        </td>
+
+                                        <!-- Rol Adı -->
+                                        <td>
+                                            @if (role.Name?.ToLower() == "admin")
+                                            {
+                                                <span class="badge bg-danger-subtle text-danger border border-danger-subtle px-3 py-2 fs-6 ">
+                                                    <i class="fa-solid fa-shield-halved me-1"></i>@role.Name
+                                                </span>
+                                            }
+                                            else
+                                            {
+                                                <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-3 py-2 fs-6">
+                                                    <i class="fa-solid fa-user me-1"></i>@role.Name
+                                                </span>
+                                            }
+                                        </td>
+
+                                        <!-- Normalize Adı -->
+                                        <td>
+                                            <span class="text-secondary font-monospace">@role.NormalizedName</span>
+                                        </td>
+
+                                        <!-- İşlem Butonları -->
+                                        <td class="text-end pe-4">
+                                            <a asp-area="Admin" asp-controller="Role" asp-action="Edit" asp-route-id="@role.Id" class="btn btn-action-edit btn-sm" title="Düzenle">
+                                                <i class="fa-solid fa-pen-to-square"></i>
+                                            </a>
+                                            <a asp-area="Admin" asp-controller="Role" asp-action="Delete" asp-route-id="@role.Id" class="btn btn-action-delete btn-sm" title="Sil" onclick="return confirm('Bu rolü silmek istediğinize emin misiniz?');">
+                                                <i class="fa-solid fa-trash"></i>
+                                            </a>
+                                        </td>
+                                    </tr>
+                                    sira++;
+                                }
+                            }
+                            else
+                            {
+                                <tr>
+                                    <td colspan="5" class="text-center py-5 text-muted">
+                                        <i class="fa-solid fa-shield-halved fs-1 d-block mb-3 text-secondary opacity-50"></i>
+                                        <div class="fw-semibold">Henüz kayıtlı rol bulunamadı.</div>
+                                        <small class="text-muted">Yukarıdaki "Yeni Rol Ekle" butonunu kullanarak rol oluşturabilirsiniz.</small>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>

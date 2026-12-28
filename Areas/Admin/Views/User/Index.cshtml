@@ -1,0 +1,184 @@
+@model IEnumerable<User>
+
+@{
+    ViewData["Title"] = "Kullanıcı Yönetimi";
+}
+
+<div class="row">
+    <div class="col">
+        <div class="card shadow-sm border-0 rounded-3">
+            
+            @if (TempData["Mesaj"] != null)
+            {
+                <div class="alert alert-success alert-dismissible fade show d-flex align-items-center m-3 mb-0 border-0 rounded-3 shadow-none" role="alert">
+                    <i class="fa-solid fa-circle-check fs-5 me-2 text-success"></i>
+                    <div class="fw-semibold">
+                        @TempData["Mesaj"]
+                    </div>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Kapat"></button>
+                </div>
+            }
+
+            @if (TempData["Hata"] != null)
+            {
+                <div class="alert alert-danger alert-dismissible fade show d-flex align-items-center m-3 mb-0 border-0 rounded-3 shadow-none" role="alert">
+                    <i class="fa-solid fa-triangle-exclamation fs-5 me-2 text-danger"></i>
+                    <div class="fw-semibold">
+                        @TempData["Hata"]
+                    </div>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Kapat"></button>
+                </div>
+            }
+
+            <!-- Üst Başlık & Yeni Kullanıcı Ekle Butonu -->
+            <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center border-bottom">
+                <div>
+                    <h5 class="card-title fw-bold mb-0 text-dark">Kullanıcı Yönetimi</h5>
+                    <small class="text-muted">Sistemdeki tüm kayıtlı müşterileri ve yöneticileri buradan yönetebilirsiniz.</small>
+                </div>
+                <a asp-area="Admin" asp-controller="User" asp-action="Create" class="btn btn-ty-primary btn-sm px-3 py-2 fw-semibold">
+                    <i class="fa-solid fa-user-plus me-1"></i> Yeni Kullanıcı Ekle
+                </a>
+            </div>
+
+            <div class="m-3">
+                @{
+                    string? selectedRole = (string?)ViewBag.SelectedUrl;
+                }
+                <h6 class="fw-bold mb-2 text-dark">Role Göre Filtrele</h6>
+                <div class="d-flex flex-wrap gap-1 align-items-center">
+                    <a href="/Admin/User" 
+                       class="badge @(string.IsNullOrEmpty(selectedRole) ? "bg-secondary text-white" : "bg-light text-dark border") text-decoration-none px-3 py-2" 
+                       style="font-size: 13px;">
+                       TÜMÜ
+                    </a>
+                    @if (ViewBag.Roles != null)
+                    {
+                        foreach (var role in (List<Role>)ViewBag.Roles)
+                        {
+                            var isSelected = string.Equals(selectedRole, role.Name, StringComparison.OrdinalIgnoreCase);
+                            <a href="/Admin/User/@role.Name" 
+                               class="badge @(isSelected ? "bg-secondary text-white" : "bg-light text-dark border") text-decoration-none px-3 py-2" 
+                               style="font-size: 13px;">@role.Name</a>
+                        }
+                    } 
+                </div>
+            </div>
+
+            <!-- Tablo Alanı -->
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0 ty-table">
+                        <thead class="table-light text-secondary">
+                            <tr>
+                                <th style="width: 70px;" class="ps-4">#</th>
+                                <th>Kullanıcı Adı</th>
+                                <th>E-Posta</th>
+                                <th>Şifre</th>
+                                <th>Rol</th>
+                                <th class="text-center" style="width: 140px;">E-Posta Onayı</th>
+                                <th style="width: 150px;" class="text-end pe-4">İşlemler</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (Model != null && Model.Any())
+                            {
+                                int sira = 1;
+                                foreach (var user in Model)
+                                {
+                                    <tr>
+                                        <!-- Sıra No & Avatar -->
+                                        <td class="ps-4">
+                                            <div class="stat-icon-circle stat-orange" style="width: 36px; height: 36px; font-size: 14px; font-weight: 700;">
+                                                @(string.IsNullOrEmpty(user.UserName) ? "U" : user.UserName.Substring(0, 1).ToUpper())
+                                            </div>
+                                        </td>
+
+                                        <!-- Kullanıcı Adı -->
+                                        <td>
+                                            <span class="fw-bold text-dark d-block">@user.UserName</span>
+                                            <small class="text-muted" style="font-size: 11px;">ID: #@user.Id</small>
+                                        </td>
+
+                                        <!-- E-Posta -->
+                                        <td>
+                                            <span class="text-secondary">@user.Email</span>
+                                        </td>
+
+                                        <!-- Şifre -->
+                                        <td>
+                                            <span class="text-muted" title="user.PasswordHash">@(string.IsNullOrEmpty(user.PasswordHash) ? "-" : "******")</span>
+                                        </td>
+
+                                        <!-- Rol -->
+                                        <td>
+                                            @if (ViewBag.UserRoles != null && ViewBag.UserRoles.ContainsKey(user.Id) && ((IList<string>)ViewBag.UserRoles[user.Id]).Count > 0)
+                                            {
+                                                foreach (var r in (IList<string>)ViewBag.UserRoles[user.Id])
+                                                {
+                                                    if (string.Equals(r, "Admin", StringComparison.OrdinalIgnoreCase))
+                                                    {
+                                                        <span class="badge bg-danger-subtle text-danger border border-danger-subtle px-2 py-1 me-1">
+                                                            <i class="fa-solid fa-shield-halved me-1"></i>@r
+                                                        </span>
+                                                    }
+                                                    else
+                                                    {
+                                                        <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-2 py-1 me-1">
+                                                            <i class="fa-solid fa-user me-1"></i>@r
+                                                        </span>
+                                                    }
+                                                }
+                                            }
+                                            else
+                                            {
+                                                <span class="text-muted small">-</span>
+                                            }
+                                        </td>
+                                        <!-- E-Posta Onay Rozeti -->
+                                        <td class="text-center">
+                                            @if (user.EmailConfirmed)
+                                            {
+                                                <span class="badge bg-success-subtle text-success border border-success-subtle px-2 py-1">
+                                                    <i class="fa-solid fa-check me-1"></i>Onaylı
+                                                </span>
+                                            }
+                                            else
+                                            {
+                                                <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle px-2 py-1">
+                                                    <i class="fa-solid fa-clock me-1"></i>Bekliyor
+                                                </span>
+                                            }
+                                        </td>
+
+                                        <!-- İşlem Butonları -->
+                                        <td class="text-end pe-4">
+                                            <a asp-area="Admin" asp-controller="User" asp-action="Edit" asp-route-id="@user.Id" class="btn btn-action-edit btn-sm" title="Düzenle">
+                                                <i class="fa-solid fa-pen-to-square"></i>
+                                            </a>
+                                            <a asp-area="Admin" asp-controller="User" asp-action="Delete" asp-route-id="@user.Id" class="btn btn-action-delete btn-sm" title="Sil" onclick="return confirm('Bu kullanıcıyı silmek istediğinize emin misiniz?');">
+                                                <i class="fa-solid fa-trash"></i>
+                                            </a>
+                                        </td>
+                                    </tr>
+                                    sira++;
+                                }
+                            }
+                            else
+                            {
+                                <tr>
+                                    <td colspan="7" class="text-center py-5 text-muted">
+                                        <i class="fa-solid fa-users-slash fs-1 d-block mb-3 text-secondary opacity-50"></i>
+                                        <div class="fw-semibold">Henüz kayıtlı kullanıcı bulunamadı.</div>
+                                        <small class="text-muted">Yukarıdaki "Yeni Kullanıcı Ekle" butonunu kullanarak kullanıcı oluşturabilirsiniz.</small>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>

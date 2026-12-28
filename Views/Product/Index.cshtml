@@ -1,0 +1,143 @@
+@model List<Product>
+
+@{
+    var categoryName = Model.FirstOrDefault()?.Category?.Name ?? ViewBag.SelectedUrl ?? "Ürünler";
+    var pageTitle = ViewBag.SelectedQ != null 
+        ? $"\"{ViewBag.SelectedQ}\" için arama sonuçları" 
+        : categoryName;
+    ViewData["Title"] = pageTitle;
+}
+
+<div class="container my-4">
+    
+    <!-- Breadcrumb (Sayfa Yolu) -->
+    <nav aria-label="breadcrumb" class="mb-3">
+        <ol class="breadcrumb" style="font-size: 13px;">
+            <li class="breadcrumb-item">
+                <a href="/" class="text-decoration-none text-muted">
+                    <i class="fa-solid fa-house me-1"></i> Anasayfa
+                </a>
+            </li>
+            @if (ViewBag.SelectedUrl != null)
+            {
+                <li class="breadcrumb-item active text-dark fw-semibold" aria-current="page">@categoryName</li>
+            }
+            else if (ViewBag.SelectedQ != null)
+            {
+                <li class="breadcrumb-item"><a href="/Product" class="text-decoration-none text-muted">Ürünler</a></li>
+                <li class="breadcrumb-item active text-dark fw-semibold" aria-current="page">"@ViewBag.SelectedQ"</li>
+            }
+            else
+            {
+                <li class="breadcrumb-item active text-dark fw-semibold" aria-current="page">Tüm Ürünler</li>
+            }
+        </ol>
+    </nav>
+
+    <!-- Başlık ve Sıralama Barı -->
+    <div class="d-flex align-items-center justify-content-between pb-3 mb-4 border-bottom">
+        <div>
+            @* <h1 class="h4 fw-bold text-dark mb-1">@pageTitle</h1> *@
+            <small class="text-muted">Toplam <strong>@Model.Count</strong> ürün listeleniyor</small>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+            <span class="text-muted small d-none d-md-inline">Sıralama:</span>
+            <select class="form-select form-select-sm" style="width: auto; font-size: 13px;">
+                <option value="popular">Önerilen Sıralama</option>
+                <option value="price-asc">En Düşük Fiyat</option>
+                <option value="price-desc">En Yüksek Fiyat</option>
+                <option value="newest">En Yeniler</option>
+            </select>
+        </div>
+    </div>
+
+    <!-- Ürün Listesi Grid -->
+    @if (Model != null && Model.Any())
+    {
+        <div class="product-grid">
+            @foreach (var product in Model)
+            {
+                <div class="product-grid-card">
+                    
+                    <!-- Favori Butonu (Sağ Üst) -->
+                    <button type="button" class="product-fav-btn" title="Favorilere Ekle" onclick="toggleFavorite(this, @product.Id)">
+                        <i class="fa-regular fa-heart"></i>
+                    </button>
+
+                    <!-- Ürün Linki & Detayları -->
+                    <a href="/Product/Details/@product.Id" class="product-card-link">
+                        <div class="product-card-img-wrap">
+                            <img src="~/image/@product.Image" alt="@product.Name" loading="lazy" />
+                            <span class="product-badge-fast">
+                                <i class="fa-solid fa-bolt me-1"></i> Hızlı Teslimat
+                            </span>
+                        </div>
+
+                        <div class="product-card-info">
+                            @if (product.Category != null)
+                            {
+                                <span class="product-card-category">@product.Category.Name</span>
+                            }
+                            <h3 class="product-card-name" title="@product.Name">@product.Name</h3>
+
+                            <div class="product-card-rating">
+                                <i class="fa-solid fa-star text-warning"></i>
+                                <i class="fa-solid fa-star text-warning"></i>
+                                <i class="fa-solid fa-star text-warning"></i>
+                                <i class="fa-solid fa-star text-warning"></i>
+                                <i class="fa-solid fa-star-half-stroke text-warning"></i>
+                                <span class="rating-text">(4.8)</span>
+                            </div>
+
+                            <div class="product-card-price-wrap">
+                                <span class="product-card-price">@product.Price.ToString("N2") TL</span>
+                            </div>
+                        </div>
+                    </a>
+
+                    <!-- Sepete Ekle Butonu -->
+                    <div class="product-card-action">
+                        <a href="/Cart/AddToCart/@product.Id" class="btn-product-add-cart">
+                            <i class="fa-solid fa-cart-shopping me-1"></i> Sepete Ekle
+                        </a>
+                    </div>
+
+                </div>
+            }
+        </div>
+    }
+    else
+    {
+        <!-- Kategori veya Arama Sonucu Boşsa -->
+        <div class="text-center py-5 my-5 bg-white rounded-3 border">
+            <div class="mb-3">
+                <span class="d-inline-flex align-items-center justify-content-center rounded-circle" 
+                      style="width: 80px; height: 80px; background-color: #fff4ec; color: #f27a1a; font-size: 32px;">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                </span>
+            </div>
+            <h5 class="fw-bold text-dark mb-2">Bu Kategoride Henüz Ürün Bulunamadı</h5>
+            <p class="text-muted small mb-4">Lütfen diğer kategorilerdeki ürünlerimizi keşfetmeyi deneyin.</p>
+            <a href="/" class="btn btn-ty-primary px-4 py-2 fw-semibold">
+                <i class="fa-solid fa-house me-1"></i> Anasayfaya Dön
+            </a>
+        </div>
+    }
+
+</div>
+
+@section Scripts {
+    <script>
+        function toggleFavorite(btn, productId) {
+            btn.classList.toggle('active');
+            const icon = btn.querySelector('i');
+            if (btn.classList.contains('active')) {
+                icon.classList.remove('fa-regular');
+                icon.classList.add('fa-solid');
+            } else {
+                icon.classList.remove('fa-solid');
+                icon.classList.add('fa-regular');
+            }
+        }
+    </script>
+}

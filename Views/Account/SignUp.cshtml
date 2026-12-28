@@ -1,0 +1,99 @@
+@model SignUp
+
+<div class="auth-wrapper">
+    <div class="auth-card">
+        <!-- Sekmeler: Giriş Yap / Üye Ol -->
+        <div class="auth-tabs">
+            <a asp-controller="Account" asp-action="LogIn" class="auth-tab">Giriş Yap</a>
+            <a asp-controller="Account" asp-action="SignUp" class="auth-tab active">Üye Ol</a>
+        </div>
+
+        @if (TempData["Hata"] != null)
+        {
+            <div class="auth-error-alert">
+                @TempData["Hata"]
+            </div>
+        }
+        <div asp-validation-summary="All" class="text-danger"></div>
+        <form asp-controller="Account" asp-action="SignUp" method="post">
+            <!-- Kullanıcı Adı -->
+            <div class="auth-form-group">
+                <label asp-for="UserName" for="signupUserName" class="auth-label">Kullanıcı Adı</label>
+                <input asp-for="UserName" type="text" id="signupUserName" class="auth-input" placeholder="Kullanıcı adı giriniz" autocomplete="username" />
+                <span asp-validation-for="UserName" class="text-danger"></span>
+            </div>
+            
+            <!-- E-Posta -->
+            <div class="auth-form-group">
+                <label asp-for="Email" for="signupEmail" class="auth-label"></label>
+                <input asp-for="Email" type="email" id="signupEmail" class="auth-input" placeholder="E-Posta adresinizi giriniz" autocomplete="email" />
+                <span asp-validation-for="Email" class="text-danger"></span>
+            </div>
+
+            <!-- Şifre -->
+            <div class="auth-form-group">
+                <label asp-for="Password" for="signupPassword" class="auth-label">Şifre</label>
+                <div class="password-container">
+                    <input asp-for="Password" type="password" id="signupPassword" class="auth-input" placeholder="En az 8 karakterli şifre" autocomplete="new-password" />
+                    <button type="button" class="password-toggle-btn" onclick="togglePasswordVisibility('signupPassword', this)">
+                        <img src="~/image/eye-close.svg" alt="Şifreyi Göster" />
+                    </button>
+                </div>
+                <span asp-validation-for="Password" class="text-danger"></span>
+            </div>
+
+            <!-- Şifre Tekrar -->
+            <div class="auth-form-group">
+                <label asp-for="ConfirmPassword" for="signupConfirmPassword" class="auth-label">Şifre Tekrar</label>
+                <div class="password-container">
+                    <input asp-for="ConfirmPassword" type="password" id="signupConfirmPassword" class="auth-input" placeholder="Şifrenizi tekrar giriniz" autocomplete="new-password" />
+                    <button type="button" class="password-toggle-btn" onclick="togglePasswordVisibility('signupConfirmPassword', this)">
+                        <img src="~/image/eye-close.svg" alt="Şifreyi Göster" />
+                    </button>
+                </div>
+                <span asp-validation-for="ConfirmPassword" class="text-danger"></span>
+            </div>
+
+            <!-- Cinsiyet (İsteğe Bağlı Trendyol Stili) -->
+            <div class="auth-form-group">
+                <label asp-for="Gender" class="auth-label">Cinsiyet (İsteğe bağlı)</label>
+                <div class="gender-selection">
+                    <button type="button" class="gender-btn" onclick="selectGender(this, 'Kadin')">Kadın</button>
+                    <button type="button" class="gender-btn" onclick="selectGender(this, 'Erkek')">Erkek</button>
+                </div>
+                <input asp-for="Gender" type="hidden" id="selectedGender"/>
+            </div>
+
+            <!-- Onay Kutuları -->
+            <label class="auth-checkbox-group">
+                <input type="checkbox" name="TermsAccepted"/>
+                <span><a href="#">Üyelik Koşulları</a>'nı ve <a href="#">Aydınlatma Metni</a>'ni okudum, kabul ediyorum.</span>
+            </label>
+
+            <!-- Üye Ol Butonu -->
+            <button type="submit" class="btn-auth-submit">ÜYE OL</button>
+        </form>
+    </div>
+</div>
+
+<script>
+    function togglePasswordVisibility(inputId, btn) {
+        var input = document.getElementById(inputId);
+        var img = btn.querySelector('img');
+        if (input.type === "password") {
+            input.type = "text";
+            if (img) img.src = "/image/eye-open.svg";
+        } else {
+            input.type = "password";
+            if (img) img.src = "/image/eye-close.svg";
+        }
+    }
+
+    function selectGender(btn, gender) {
+        var buttons = document.querySelectorAll('.gender-btn');
+        buttons.forEach(function(b) { b.classList.remove('active'); });
+        btn.classList.add('active');
+        document.getElementById('selectedGender').value = gender;
+    }
+</script>
+

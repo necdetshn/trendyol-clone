@@ -1,0 +1,76 @@
+@model LogIn
+
+<div class="auth-wrapper">
+    <div class="auth-card">
+        <!-- Sekmeler: Giriş Yap / Üye Ol -->
+        <div class="auth-tabs">
+            <a asp-controller="Account" asp-action="LogIn" asp-route-returnUrl="@ViewBag.ReturnUrl" class="auth-tab active">Giriş Yap</a>
+            <a asp-controller="Account" asp-action="SignUp" asp-route-returnUrl="@ViewBag.ReturnUrl" class="auth-tab">Üye Ol</a>
+        </div>
+
+        @if (TempData["Hata"] != null)
+        {
+            <div class="auth-error-alert">
+                @TempData["Hata"]
+            </div>
+        }
+        @if (TempData["Mesaj"] != null)
+        {
+            <div style="background-color: #def7ec; color: #03543f; border: 1px solid #bcf0da; padding: 10px 14px; border-radius: 6px; font-size: 13px; margin-bottom: 18px;">
+                @TempData["Mesaj"]
+            </div>
+        }
+
+        <form asp-controller="Account" asp-action="LogIn" asp-route-returnUrl="@ViewBag.ReturnUrl" method="post">
+            <!-- E-Posta -->
+            <div class="auth-form-group">
+                <label asp-for="Email" for="loginEmail" class="auth-label">E-Posta</label>
+                <input asp-for="Email" type="email" id="loginEmail" class="auth-input" placeholder="E-Posta adresinizi giriniz" autocomplete="email" />
+                <span asp-validation-for="Email" class="text-danger"></span>
+            </div>
+
+            <!-- Şifre -->
+            <div class="auth-form-group">
+                <label asp-for="Password" for="loginPassword" class="auth-label">Şifre</label>
+                <div class="password-container">
+                    <input asp-for="Password" type="password" id="loginPassword" class="auth-input" placeholder="Şifrenizi giriniz" autocomplete="current-password" />
+                    <button type="button" class="password-toggle-btn" onclick="togglePasswordVisibility('loginPassword', this)">
+                        <img src="~/image/eye-close.svg" alt="Şifreyi Göster" />
+                    </button>
+                    <span asp-validation-for="Email" class="text-danger"></span>
+                </div>
+            </div>
+
+            <!-- Beni Hatırla & Şifremi Unuttum -->
+            <div class="auth-options">
+                <label asp-for="RememberMe" class="auth-remember">
+                    <input asp-for="RememberMe" type="checkbox" name="RememberMe" value="true" />
+                    <span>Beni Hatırla</span>
+                </label>
+                <a asp-controller="Account" asp-action="ForgetPassword" class="auth-forgot">Şifremi Unuttum</a>
+            </div>
+
+            <!-- Giriş Yap Butonu -->
+            <button type="submit" class="btn-auth-submit">GİRİŞ YAP</button>
+        </form>
+
+        <p class="auth-terms">
+            Giriş yaparak <a href="#">Kullanım Koşulları</a>'nı ve <a href="#">Gizlilik Politikası</a>'nı kabul etmiş olursunuz.
+        </p>
+    </div>
+</div>
+
+<script>
+    function togglePasswordVisibility(inputId, btn) {
+        var input = document.getElementById(inputId);
+        var img = btn.querySelector('img');
+        if (input.type === "password") {
+            input.type = "text";
+            if (img) img.src = "/image/eye-open.svg";
+        } else {
+            input.type = "password";
+            if (img) img.src = "/image/eye-close.svg";
+        }
+    }
+</script>
+

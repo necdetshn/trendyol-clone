@@ -1,0 +1,455 @@
+@using System.Globalization
+@model List<Cart>
+@{
+    ViewData["Title"] = "Sepetim";
+
+    double total = 0;
+    if (Model != null && Model.Any())
+    {
+        foreach (var item in Model)
+        {
+            total += (item.Product.Price * item.Quantity);
+        }
+    }
+    double ship = (total >= 500 || total == 0) ? 0 : 50;
+    int itemCount = Model?.Sum(x => x.Quantity) ?? 0;
+}
+
+<div class="cart-page-wrapper">
+    <div class="container">
+        <div class="d-flex align-items-center justify-content-between mb-4">
+            <div class="d-flex align-items-center gap-2">
+                <h4 class="cart-header-title mb-0">Sepetim</h4>
+                @if (Model != null && Model.Any())
+                {
+                    <span id="headerCartCount" class="badge rounded-pill number-animate" 
+                          data-current="@itemCount"
+                          style="background-color: #fff4ec; color: #f27a1a; font-size: 13px; font-weight: 700; padding: 6px 12px;">
+                        @itemCount Ürün
+                    </span>
+                }
+            </div>
+            <a href="/" class="text-decoration-none fw-semibold d-inline-flex align-items-center" style="color: #f27a1a; font-size: 14px;">
+                <i class="fa-solid fa-arrow-left me-2"></i> Alışverişe Devam Et
+            </a>
+        </div>
+
+        @if (Model != null && Model.Any())
+        {
+            <div class="row g-4">
+                <div class="col-lg-8">
+                    <div class="free-shipping-box d-flex align-items-center justify-content-between mb-3">
+                        <div class="d-flex align-items-center">
+                            <i class="fa-solid fa-truck-fast fs-5 me-3" style="color: #f27a1a;"></i>
+                            <div>
+                                <strong>Kargo Bedava!</strong> 500 TL ve üzeri siparişlerde kargo ücretsizdir.
+                            </div>
+                        </div>
+                        <span class="badge bg-success px-2 py-1">Avantajlı</span>
+                    </div>
+
+                    <div class="cart-card">
+                        <div class="d-flex align-items-center justify-content-between pb-3 mb-3 border-bottom">
+                            <div class="d-flex align-items-center gap-2">
+                                <input type="checkbox" id="selectAll" class="form-check-input mt-0" checked style="cursor: pointer; width: 18px; height: 18px;" />
+                                <label for="selectAll" class="form-check-label fw-bold text-dark user-select-none" style="cursor: pointer; font-size: 14px;">
+                                    Satıcı: <span style="color: #f27a1a;">Trendyol</span>
+                                </label>
+                                <span class="badge bg-light text-secondary border ms-1" style="font-size: 11px;">Puan: 9.8</span>
+                            </div>
+                            
+                            <a href="/Cart/ClearCart" 
+                               class="btn btn-sm btn-link text-muted text-decoration-none p-0" 
+                               style="font-size: 12px;" 
+                               onclick="return confirm('Sepetinizdeki tüm ürünleri silmek istediğinize emin misiniz?');">
+                                <i class="fa-regular fa-trash-can me-1"></i> Sepeti Boşalt
+                            </a>
+                        </div>
+
+                        <div class="cart-items-container">
+                            @foreach (var item in Model)
+                            {
+                                var itemTotal = item.Product.Price * item.Quantity;
+                                <div class="cart-item-row" id="cart-item-@item.Id">
+                                    <input type="checkbox" 
+                                           class="form-check-input mt-0 me-3 item-checkbox" 
+                                           data-price="@item.Product.Price.ToString(CultureInfo.InvariantCulture)" 
+                                           data-qty="@item.Quantity" 
+                                           data-id="@item.Id" 
+                                           checked 
+                                           style="cursor: pointer; width: 18px; height: 18px;" />
+                                    
+                                    <div class="cart-item-img-wrap">
+                                        <img src="~/image/@item.Product.Image" alt="@item.Product.Name" />
+                                    </div>
+
+                                    <div class="cart-item-content">
+                                        <a href="/Product/Details/@item.Product.Id" class="cart-item-title">
+                                            @item.Product.Name
+                                        </a>
+                                        <span class="cart-item-badge">
+                                            <i class="fa-solid fa-bolt me-1"></i> Hızlı Teslimat (Yarın Kargoda)
+                                        </span>
+
+                                        <div class="cart-quantity-selector mt-2">
+                                            <a href="/Cart/ChangeQuantity?id=@item.Id&change=-1" 
+                                               class="cart-quantity-btn text-decoration-none" 
+                                               title="Azalt"
+                                               onclick="changeQtyAjax(@item.Id, -1, event)">−</a>
+                                            
+                                            <span class="cart-quantity-val number-animate d-flex align-items-center justify-content-center" 
+                                                  id="qty-@item.Id">@item.Quantity</span>
+                                            
+                                            <a href="/Cart/ChangeQuantity?id=@item.Id&change=1" 
+                                               class="cart-quantity-btn text-decoration-none" 
+                                               title="Artır"
+                                               onclick="changeQtyAjax(@item.Id, 1, event)">+</a>
+                                        </div>
+                                    </div>
+
+                                    <div class="cart-item-price-box">
+                                        <div class="cart-item-unit-price number-animate" 
+                                             id="price-@item.Id" 
+                                             data-current="@itemTotal.ToString(CultureInfo.InvariantCulture)">
+                                            @itemTotal.ToString("N2") TL
+                                        </div>
+                                        <small class="text-muted d-block" id="oldprice-@item.Id" style="font-size: 11px; text-decoration: line-through;">
+                                            @((itemTotal * 1.20).ToString("N2")) TL
+                                        </small>
+                                        <small class="text-secondary d-block" style="font-size: 11px;">
+                                            (Birim: @item.Product.Price.ToString("N2") TL)
+                                        </small>
+                                    </div>
+
+                                    <a href="/Cart/Delete/@item.Id" 
+                                       class="cart-item-remove-btn" 
+                                       title="Ürünü Sil"
+                                       onclick="return confirm('Bu ürünü sepetinizden kaldırmak istiyor musunuz?');">
+                                        <i class="fa-solid fa-trash-can"></i>
+                                    </a>
+                                </div>  
+                            }
+                        </div>
+                    </div>
+
+                    <div class="row g-3 text-center mt-3">
+                        <div class="col-md-4">
+                            <div class="p-3 bg-white border rounded-3 h-100 d-flex flex-column align-items-center justify-content-center">
+                                <i class="fa-solid fa-shield-halved fs-3 mb-2" style="color: #f27a1a;"></i>
+                                <div class="fw-bold text-dark small">256-Bit SSL Güvenliği</div>
+                                <small class="text-muted" style="font-size: 11px;">Kart bilgileriniz güvendedir</small>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="p-3 bg-white border rounded-3 h-100 d-flex flex-column align-items-center justify-content-center">
+                                <i class="fa-solid fa-arrow-rotate-left fs-3 mb-2" style="color: #f27a1a;"></i>
+                                <div class="fw-bold text-dark small">15 Gün Kolay İade</div>
+                                <small class="text-muted" style="font-size: 11px;">Koşulsuz iade garantisi</small>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="p-3 bg-white border rounded-3 h-100 d-flex flex-column align-items-center justify-content-center">
+                                <i class="fa-solid fa-truck-ramp-box fs-3 mb-2" style="color: #f27a1a;"></i>
+                                <div class="fw-bold text-dark small">Hızlı & Sigortalı Kargo</div>
+                                <small class="text-muted" style="font-size: 11px;">Kapınıza kadar güvenle gelir</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-4">
+                    <div class="order-summary-card">
+                        <h5 class="summary-title">Sipariş Özeti</h5>
+
+                        <div class="mb-3 pb-3 border-bottom">
+                            <label class="form-label small fw-semibold text-secondary mb-1">İndirim Kuponu</label>
+                            <div class="input-group">
+                                <input type="text" class="form-control form-control-sm text-uppercase" id="couponCode" placeholder="KUPON KODU GİRİNİZ" />
+                                <button class="btn btn-sm btn-outline-secondary" type="button" style="font-weight: 600;">
+                                    Uygula
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="summary-row">
+                            <span>Ürünlerin Toplamı</span>
+                            <strong class="text-dark number-animate" id="summarySubtotal" data-current="@total.ToString(CultureInfo.InvariantCulture)">
+                                @total.ToString("N2") TL
+                            </strong>
+                        </div>
+
+                        <div class="summary-row">
+                            <span>Kargo Toplam</span>
+                            <span class="text-success fw-bold number-animate" id="summaryShipping">
+                                @(ship == 0 ? "Bedava" : ship.ToString("N2") + " TL")
+                            </span>
+                        </div>
+                    
+                        <div class="summary-row total-row">
+                            <span class="total-label">Ödenecek Tutar</span>
+                            <span class="total-amount number-animate" id="grandTotal" data-current="@((total + ship).ToString(CultureInfo.InvariantCulture))">
+                                @((total + ship).ToString("N2")) TL
+                            </span>
+                        </div>
+
+                        <button type="button" class="btn-checkout mb-3" id="btnCheckout" onclick="proceedToCheckout()">
+                            SEPETİ ONAYLA <i class="fa-solid fa-arrow-right ms-2"></i>
+                        </button>
+
+                        <div class="text-center">
+                            <small class="text-muted d-inline-flex align-items-center" style="font-size: 11px;">
+                                <i class="fa-solid fa-lock me-1 text-success"></i> 
+                                Ödeme adımına güvenle geçebilirsiniz.
+                            </small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+        else
+        {
+            <div class="empty-cart-container my-4">
+                <div class="empty-cart-icon">
+                    <i class="fa-solid fa-basket-shopping"></i>
+                </div>
+                <h4 class="fw-bold text-dark mb-2">Sepetinizde Ürün Bulunmamaktadır</h4>
+                <p class="text-muted mb-4" style="max-width: 480px; margin: 0 auto;">
+                    Trendyol'un binlerce fırsat ve indirimli ürününü keşfetmek için hemen alışverişe başlayabilirsiniz.
+                </p>
+                <a href="/" class="btn btn-checkout d-inline-block px-5 py-3" style="width: auto;">
+                    <i class="fa-solid fa-cart-shopping me-2"></i> Alışverişe Başla
+                </a>
+            </div>
+        }
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function parseNum(val) {
+            if (typeof val === "number") return isNaN(val) ? 0 : val;
+            if (!val) return 0;
+            const cleanStr = String(val).replace(/[^0-9.,-]/g, "").replace(",", ".");
+            const num = parseFloat(cleanStr);
+            return isNaN(num) ? 0 : num;
+        }
+
+        function animateCountUp(element, startVal, endVal, duration = 300, isCurrency = true, suffix = "") {
+            if (!element) return;
+            startVal = parseNum(startVal);
+            endVal = parseNum(endVal);
+
+            if (startVal === endVal) {
+                if (isCurrency) {
+                    element.innerText = endVal.toLocaleString("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " TL";
+                } else {
+                    element.innerText = Math.round(endVal) + suffix;
+                }
+                return;
+            }
+
+            element.classList.add("number-pop");
+
+            let startTime = null;
+            function step(timestamp) {
+                if (!startTime) startTime = timestamp;
+                const progress = Math.min((timestamp - startTime) / duration, 1);
+                const ease = 1 - (1 - progress) * (1 - progress);
+                const currentVal = startVal + (endVal - startVal) * ease;
+
+                if (isCurrency) {
+                    element.innerText = currentVal.toLocaleString("tr-TR", { 
+                        minimumFractionDigits: 2, 
+                        maximumFractionDigits: 2 
+                    }) + " TL";
+                } else {
+                    element.innerText = Math.round(currentVal) + suffix;
+                }
+
+                if (progress < 1) {
+                    window.requestAnimationFrame(step);
+                } else {
+                    setTimeout(() => element.classList.remove("number-pop"), 120);
+                }
+            }
+
+            window.requestAnimationFrame(step);
+        }
+
+        document.addEventListener("DOMContentLoaded", function () {
+            bindCheckboxEvents();
+        });
+
+        function bindCheckboxEvents() {
+            const selectAllCheckbox = document.getElementById("selectAll");
+            if (!selectAllCheckbox) return;
+
+            selectAllCheckbox.onchange = function () {
+                const isChecked = this.checked;
+                document.querySelectorAll(".item-checkbox").forEach(cb => {
+                    cb.checked = isChecked;
+                });
+                recalculateCartSummary(true);
+            };
+
+            document.querySelectorAll(".item-checkbox").forEach(cb => {
+                cb.onchange = function () {
+                    const allItems = document.querySelectorAll(".item-checkbox");
+                    const allChecked = Array.from(allItems).every(item => item.checked);
+                    selectAllCheckbox.checked = allChecked;
+                    recalculateCartSummary(true);
+                };
+            });
+        }
+
+        function recalculateCartSummary(animate = true) {
+            const itemCheckboxes = document.querySelectorAll(".item-checkbox");
+            let newSubtotal = 0;
+            let anyChecked = false;
+
+            itemCheckboxes.forEach(cb => {
+                const row = cb.closest(".cart-item-row");
+                if (cb.checked) {
+                    anyChecked = true;
+                    const price = parseNum(cb.getAttribute("data-price"));
+                    const qty = parseNum(cb.getAttribute("data-qty") || cb.dataset.qty);
+                    newSubtotal += (price * qty);
+                    if (row) row.style.opacity = "1";
+                } else {
+                    if (row) row.style.opacity = "0.45";
+                }
+            });
+
+            const shipping = (newSubtotal >= 500 || newSubtotal === 0) ? 0 : 50;
+            const newGrandTotal = newSubtotal + shipping;
+
+            const subtotalEl = document.getElementById("summarySubtotal");
+            const shippingEl = document.getElementById("summaryShipping");
+            const grandTotalEl = document.getElementById("grandTotal");
+            const checkoutBtn = document.getElementById("btnCheckout");
+
+            if (subtotalEl) {
+                const currentSub = parseNum(subtotalEl.dataset.current);
+                if (animate) {
+                    animateCountUp(subtotalEl, currentSub, newSubtotal, 300, true);
+                } else {
+                    subtotalEl.innerText = newSubtotal.toLocaleString("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " TL";
+                }
+                subtotalEl.dataset.current = newSubtotal;
+            }
+
+            if (shippingEl) {
+                shippingEl.innerText = (shipping === 0 ? "Bedava" : shipping.toLocaleString("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " TL");
+            }
+
+            if (grandTotalEl) {
+                const currentGrand = parseNum(grandTotalEl.dataset.current);
+                if (animate) {
+                    animateCountUp(grandTotalEl, currentGrand, newGrandTotal, 300, true);
+                } else {
+                    grandTotalEl.innerText = newGrandTotal.toLocaleString("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " TL";
+                }
+                grandTotalEl.dataset.current = newGrandTotal;
+            }
+
+            if (checkoutBtn) {
+                if (!anyChecked) {
+                    checkoutBtn.disabled = true;
+                    checkoutBtn.style.opacity = "0.5";
+                    checkoutBtn.style.cursor = "not-allowed";
+                } else {
+                    checkoutBtn.disabled = false;
+                    checkoutBtn.style.opacity = "1";
+                    checkoutBtn.style.cursor = "pointer";
+                }
+            }
+        }
+
+        function changeQtyAjax(cartId, change, event) {
+            if (event) event.preventDefault();
+
+            const qtyEl = document.getElementById(`qty-${cartId}`);
+            const priceEl = document.getElementById(`price-${cartId}`);
+            const oldPriceEl = document.getElementById(`oldprice-${cartId}`);
+            const checkbox = document.querySelector(`.item-checkbox[data-id="${cartId}"]`);
+            const row = document.getElementById(`cart-item-${cartId}`);
+
+            fetch(`/Cart/ChangeQuantity?id=${cartId}&change=${change}&ajax=1`, {
+                method: "GET",
+                headers: {
+                    "X-Requested-With": "XMLHttpRequest",
+                    "Accept": "application/json"
+                }
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (!data || !data.success) {
+                    window.location.reload();
+                    return;
+                }
+
+                if (data.isRemoved) {
+                    if (row) {
+                        row.style.transition = "all 0.25s ease";
+                        row.style.opacity = "0";
+                        row.style.transform = "scale(0.95)";
+                        setTimeout(() => {
+                            row.remove();
+                            bindCheckboxEvents();
+                            recalculateCartSummary(true);
+                            if (document.querySelectorAll(".cart-item-row").length === 0) {
+                                window.location.reload();
+                            }
+                        }, 250);
+                    }
+                } else {
+                    const oldQty = parseNum(qtyEl ? qtyEl.innerText : 1);
+                    if (qtyEl) {
+                        animateCountUp(qtyEl, oldQty, data.newQuantity, 200, false);
+                    }
+
+                    if (checkbox) {
+                        checkbox.setAttribute("data-qty", data.newQuantity);
+                        checkbox.dataset.qty = data.newQuantity;
+                    }
+
+                    if (priceEl) {
+                        const oldPrice = parseNum(priceEl.dataset.current || 0);
+                        const newPrice = data.newQuantity * data.unitPrice;
+                        animateCountUp(priceEl, oldPrice, newPrice, 250, true);
+                        priceEl.dataset.current = newPrice;
+
+                        if (oldPriceEl) {
+                            oldPriceEl.innerText = (newPrice * 1.20).toLocaleString("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " TL";
+                        }
+                    }
+
+                    recalculateCartSummary(true);
+
+                    const headerCountEl = document.getElementById("headerCartCount");
+                    if (headerCountEl) {
+                        const oldHeaderCount = parseNum(headerCountEl.dataset.current || 0);
+                        let totalQty = 0;
+                        document.querySelectorAll(".item-checkbox").forEach(cb => {
+                            totalQty += parseNum(cb.getAttribute("data-qty") || cb.dataset.qty);
+                        });
+                        animateCountUp(headerCountEl, oldHeaderCount, totalQty, 200, false, " Ürün");
+                        headerCountEl.dataset.current = totalQty;
+                    }
+                }
+            })
+            .catch(err => {
+                window.location.href = `/Cart/ChangeQuantity?id=${cartId}&change=${change}`;
+            });
+        }
+
+        function proceedToCheckout() {
+            const checkedItems = document.querySelectorAll(".item-checkbox:checked");
+            if (checkedItems.length === 0) {
+                alert("Lütfen satın almak istediğiniz en az bir ürünü seçiniz.");
+                return;
+            }
+            alert("Ödeme adımına yönlendiriliyorsunuz...");
+        }
+    </script>
+}
